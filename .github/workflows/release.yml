@@ -1,0 +1,48 @@
+name: Platform release
+on:
+  push:
+    tags:
+      - 'macos-v*'
+      - 'windows-v*'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ${{ startsWith(github.ref_name, 'macos-') && 'macos-15' || 'ubuntu-24.04' }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package macOS app
+        if: startsWith(github.ref_name, 'macos-')
+        run: |
+          ./script/build_and_run.sh --package
+          lipo -verify_arch arm64 "FishingSampler/dist/鱼漂声音采样.app/Contents/MacOS/FishingSampler"
+          unzip -t FishingSampler/dist/FishingSampler-macOS-arm64.zip
+          echo "ASSET=FishingSampler/dist/FishingSampler-macOS-arm64.zip" >> "$GITHUB_ENV"
+          echo "PLATFORM=macOS" >> "$GITHUB_ENV"
+      - name: Build Windows executable
+        if: startsWith(github.ref_name, 'windows-')
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig-env"
+          "$RUNNER_TEMP/zig-env/bin/pip" install ziglang==0.13.0
+          export ZIG=$("$RUNNER_TEMP/zig-env/bin/python" -c 'import pathlib,ziglang;print(pathlib.Path(ziglang.__file__).parent/"zig")')
+          ./FishingSamplerWindows/build.sh
+          file FishingSamplerWindows/dist/FishingSampler.exe | grep 'PE32 executable (GUI)'
+          echo "ASSET=FishingSamplerWindows/dist/FishingSampler.exe" >> "$GITHUB_ENV"
+          echo "PLATFORM=Windows" >> "$GITHUB_ENV"
+      - name: Publish platform release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$PLATFORM" == "macOS" ]]; then
+            notes="适用于 macOS 13 及以上的 Apple 芯片 Mac。解压后打开应用，授权系统音频录制及辅助功能，在游戏内按 Control + Option + F 开始或停止。此构建使用临时签名，未公证。"
+          else
+            notes="适用于 Windows 10 及以上。运行 FishingSampler.exe，在 BetterFishing 中将钓鱼绑定到 F12。Ctrl + Alt + F 启停，启动即甩杆，每满十分钟执行主键盘 3、2 循环。"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" --verify-tag --title "FishingSampler ${TAG#*-} · $PLATFORM" --notes "$notes"
+          fi
