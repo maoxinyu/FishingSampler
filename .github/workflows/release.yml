@@ -24,9 +24,16 @@ jobs:
       - name: Verify macOS archive
         if: startsWith(github.ref_name, 'macos-')
         run: |
-          lipo -verify_arch arm64 "FishingSampler/dist/鱼漂声音采样.app/Contents/MacOS/FishingSampler"
-          ditto -x -k FishingSampler/dist/FishingSampler-macOS-arm64.zip "$RUNNER_TEMP/extracted"
-          codesign --verify --strict "$RUNNER_TEMP/extracted/鱼漂声音采样.app"
+          set -Eeuo pipefail
+          trap 'echo "::error::Archive validation failed at $BASH_COMMAND"' ERR
+          archive="$PWD/FishingSampler/dist/FishingSampler-macOS-arm64.zip"
+          extracted="$RUNNER_TEMP/extracted"
+          /usr/bin/ditto -x -k "$archive" "$extracted"
+          app=$(find "$extracted" -maxdepth 2 -type d -name '*.app' -print -quit)
+          binary="$app/Contents/MacOS/FishingSampler"
+          archs=$(xcrun lipo -archs "$binary")
+          if [[ "$archs" != "arm64" ]]; then echo "::error::Unexpected architecture [$archs]"; exit 1; fi
+          if ! verification=$(/usr/bin/codesign --verify --strict "$app" 2>&1); then echo "::error::$verification"; exit 1; fi
           echo "ASSET=FishingSampler/dist/FishingSampler-macOS-arm64.zip" >> "$GITHUB_ENV"
           echo "PLATFORM=macOS" >> "$GITHUB_ENV"
       - name: Build Windows executable
