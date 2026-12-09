@@ -8,15 +8,19 @@ permissions:
   contents: read
 jobs:
   package:
-    runs-on: ${{ startsWith(github.ref_name, 'macos-') && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ${{ startsWith(github.ref_name, 'macos-') && 'macos-26' || 'ubuntu-24.04' }}
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Package macOS app
         if: startsWith(github.ref_name, 'macos-')
         run: |
-          ./script/build_and_run.sh --package
+          if ! ./script/build_and_run.sh --package > "$RUNNER_TEMP/package.log" 2>&1; then
+            cat "$RUNNER_TEMP/package.log"
+            grep -i 'error:' "$RUNNER_TEMP/package.log" | head -8 | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
           lipo -verify_arch arm64 "FishingSampler/dist/鱼漂声音采样.app/Contents/MacOS/FishingSampler"
           unzip -t FishingSampler/dist/FishingSampler-macOS-arm64.zip
           echo "ASSET=FishingSampler/dist/FishingSampler-macOS-arm64.zip" >> "$GITHUB_ENV"
