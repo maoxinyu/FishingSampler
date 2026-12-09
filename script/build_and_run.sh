@@ -9,9 +9,13 @@ case "$mode" in
   run|--verify) pkill -x FishingSampler || true ;;
   *) echo "Usage: $0 [--verify|--package]" >&2; exit 2 ;;
 esac
-swift build --build-system native -c release
 mkdir -p "$base/MacOS"
-cp "$(swift build --build-system native -c release --show-bin-path)/FishingSampler" "$base/MacOS/"
+if [[ "$mode" == "--package" ]]; then
+  xcrun swiftc -target arm64-apple-macos13.0 -swift-version 5 -O -parse-as-library     Sources/FishingSampler/*.swift -o "$base/MacOS/FishingSampler"
+else
+  swift build --build-system native -c release
+  cp "$(swift build --build-system native -c release --show-bin-path)/FishingSampler" "$base/MacOS/"
+fi
 cat > "$base/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
