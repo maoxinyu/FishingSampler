@@ -16,7 +16,7 @@
 
 enum { LISTEN=1, SAVE, FOLDER, STOP, HOT_SAVE=10, HOT_FISH };
 enum { FISHING_INTERVAL_MS = 10 * 60 * 1000 };
-typedef enum { IDLE, RELEASE_KEYS, SETTLE, WAIT_BITE, AFTER_REEL, WAIT_FOR_TWO, WAIT_TO_RESUME } Phase;
+typedef enum { IDLE, RELEASE_KEYS, SETTLE, WAIT_BITE, AFTER_REEL, WAIT_FOR_TWO, WAIT_FOR_SPACE, WAIT_TO_RESUME } Phase;
 static HWND window, listen_button, save_button, audio_label, fish_label, stop_button, target;
 static HFONT font;
 static IAudioClient *client;
@@ -189,9 +189,16 @@ static void fishing_tick(ULONGLONG now) {
     case WAIT_FOR_TWO:
         if (now < due) break;
         if (!press_game_key('2')) break;
-        phase = WAIT_TO_RESUME;
+        phase = WAIT_FOR_SPACE;
         due = now + 6000;
-        SetWindowTextW(fish_label,L"已按主键盘 2 · 6 秒后恢复钓鱼");
+        SetWindowTextW(fish_label,L"已按主键盘 2 · 6 秒后按空格");
+        break;
+    case WAIT_FOR_SPACE:
+        if (now < due) break;
+        if (!press_game_key(VK_SPACE)) break;
+        phase = WAIT_TO_RESUME;
+        due = now + 2000;
+        SetWindowTextW(fish_label,L"已按空格 · 2 秒后恢复钓鱼");
         break;
     case WAIT_TO_RESUME:
     case AFTER_REEL:

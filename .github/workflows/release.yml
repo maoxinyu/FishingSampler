@@ -54,7 +54,7 @@ jobs:
           if [[ "$PLATFORM" == "macOS" ]]; then
             notes="适用于 macOS 13 及以上的 Apple 芯片 Mac。解压后打开应用，授权系统音频录制及辅助功能，在游戏内按 Control + Option + F 开始或停止。此构建使用临时签名，未公证。"
           else
-            notes="适用于 Windows 10 及以上。运行 FishingSampler.exe，在 BetterFishing 中将钓鱼绑定到 F12。Ctrl + Alt + F 启停，启动即甩杆，每满十分钟执行主键盘 3、2 循环。"
+            notes="适用于 Windows 10 及以上。运行 FishingSampler.exe，在 BetterFishing 中将钓鱼绑定到 F12。Ctrl + Alt + F 启停，启动即甩杆，每满十分钟按主键盘 3，等 1 秒按 2，等 6 秒按空格，再等 2 秒按 F12 甩杆。"
           fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --clobber

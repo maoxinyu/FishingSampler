@@ -7,7 +7,7 @@ FishingSampler 是为《魔兽世界》无限服与 BetterFishing 插件开发�
 | 平台 | 发布包 | 系统要求 |
 | --- | --- | --- |
 | macOS | [下载应用 ZIP](https://github.com/maoxinyu/FishingSampler/releases/download/macos-v1.0.0/FishingSampler-macOS-arm64.zip) | macOS 13 或更新版本，Apple 芯片 |
-| Windows | [下载 FishingSampler.exe](https://github.com/maoxinyu/FishingSampler/releases/download/windows-v1.0.0/FishingSampler.exe) | Windows 10 或更新版本，支持 x86 和 x64 |
+| Windows | [下载 FishingSampler.exe](https://github.com/maoxinyu/FishingSampler/releases/download/windows-v1.0.1/FishingSampler.exe) | Windows 10 或更新版本，支持 x86 和 x64 |
 
 ## 首次设置
 
@@ -43,7 +43,7 @@ FishingSampler 是为《魔兽世界》无限服与 BetterFishing 插件开发�
 
 ### Windows 每 10 分钟自动补饵
 
-钓鱼满 10 分钟时，工具暂停甩杆和收杆，按主键盘 **3** 使用鱼饵，等 **1 秒**按主键盘 **2** 选中鱼竿，再等 **6 秒**按 **F12** 重新甩杆。从这一杆起重新计时 10 分钟。
+钓鱼满 10 分钟时，工具暂停甩杆和收杆，按主键盘 **3** 使用鱼饵，等 **1 秒**按主键盘 **2** 选中鱼竿，等 **6 秒**按一次**空格**，最后等 **2 秒**按 **F12** 重新甩杆。从这一杆起重新计时 10 分钟。
 
 ### 采集声音样本
 
